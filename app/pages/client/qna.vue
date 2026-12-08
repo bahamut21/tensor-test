@@ -1,5 +1,6 @@
 <script setup type="ts">
 import * as v from 'valibot'
+const logger = useClientLogger('qna-client')
 
 useHead({
   script: [
@@ -34,17 +35,15 @@ const state = reactive({
 })
 
 const initTensorFlow = () => {
-  // Accès via window.tf côté client uniquement
   if (window?.tf) {
-    const {tf} = window
-    console.log('Version de TensorFlow.js :', tf.version.tfjs)
+    logger.info(`TensorFlow.js library loaded with version ${window.tf.version.tfjs}`)
   }
 }
 
 const initQnaModel = () => {
   if (window?.qna) {
     dna.value = window.qna
-    console.log('QnA library loaded:', dna.value)
+    logger.info(`QnA model initialized with version ${window.qna?.version || 'unknown'}`)
   }
 }
 
@@ -54,9 +53,8 @@ const findAnswers = () => {
     dna.value.load().then(model => {
       model.findAnswers(state.question, state.searchText).then(answers => {
         const timeEnd = performance.now()
-        console.log('Answers found:', answers)
-        console.log('Time taken:', timeEnd - timeStart, 'ms')
-        console.log('Frame per second:', 1000 / (timeEnd - timeStart))
+        logger.info(`Time taken: ${timeEnd - timeStart} ms`)
+        logger.info(`Answers found: ${JSON.stringify(answers)}`)
         answer.value = answers[0]?.text || 'No answer found.'
       })
     })
@@ -67,8 +65,8 @@ const findAnswers = () => {
 <template>
   <UCard>
     <template #header>
-      <h1>Front Question Answer Page (Client) with QNA</h1>
-      <p>This page will use TensorFlow.js for front-end question answering.</p>
+      <UHeading>Front Question Answer Page (Client) with QNA</UHeading>
+      <UText>This page will use TensorFlow.js for front-end question answering.</UText>
     </template>
     <UForm :schema="schema" :state="state" class="space-y-4" @submit="findAnswers">
       <UFormField label="Search Text" name="searchText" size="xl">
