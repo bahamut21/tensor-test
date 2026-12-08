@@ -1,4 +1,6 @@
 <script setup type="ts">
+import { link } from '#build/ui';
+
 const logger = useClientLogger('coco-client')
 
 useHead({
@@ -47,7 +49,7 @@ const enableCam = async (event) => {
     await activateWebcam();
     const model = await cocoSsdModel.value.load();
     logger.info('COCO-SSD model loaded successfully.');
-    demos.value.classList.remove('invisible');
+    demos.value.classList.remove('ninvisible');
     await predictWebcam(model);
   } catch (error) {
     logger.error('Error loading COCO-SSD model:', error);
@@ -66,13 +68,11 @@ const activateWebcam = async (constraints={ video: true }) => { // parameters to
 
 
 const predictWebcam = async (model) => {
-    console.log('Predicting webcam frame...');
   if (!model) {
     logger.warn('COCO-SSD model has not finished loading yet.');
     return;
   }
   const predictions = await model.detect(webcam.value);
-  logger.info('Predictions:', predictions);
   // Here you can handle the predictions, e.g., draw bounding boxes on the video.
   drawPredictions(predictions);
   requestAnimationFrame(() => predictWebcam(model));
@@ -81,22 +81,27 @@ const predictWebcam = async (model) => {
 const drawPredictions = (predictions) => {
   const liveViewElement = liveView.value;
   // Clear any previous drawings.
-  console.log('Clearing previous canvas elements...', liveViewElement.firstChild);
-  while (liveViewElement.firstChild && liveViewElement.firstChild.tagName === 'CANVAS') {
-    liveViewElement.removeChild(liveViewElement.firstChild);
-  }
+  console.log('Clearing previous canvas elements...', liveViewElement.firstChild.tagName);
+  Array.from(liveViewElement.children).filter(child => child.tagName === 'CANVAS').forEach(canvas => liveViewElement.removeChild(canvas));
   predictions.forEach(prediction => {
+    if (prediction.score < 0.7) return; // Skip low-confidence predictions.
     const [x, y, width, height] = prediction.bbox;
     const canvas = document.createElement('canvas');
-    canvas.width = webcam.value.videoWidth;
-    canvas.height = webcam.value.videoHeight;
+    canvas.width = webcam.value.width;
+    canvas.height = webcam.value.height;
+    canvas.style.position = 'absolute';
+    canvas.style.top = '0';
+    canvas.style.left = '0';
+    canvas.style.pointerEvents = 'none'; // Allow clicks to pass through the canvas.
+    // canvas.style.backgroundColor = 'rgba(255, 111, 0, 0.85)';
+    canvas.style.border = '1px dashed rgba(255, 255, 255, 0.7)';
     const ctx = canvas.getContext('2d');
     ctx.strokeStyle = '#FF6F00';
     ctx.lineWidth = 2;
     ctx.strokeRect(x, y, width, height);
     ctx.font = '16px Arial';
     ctx.fillStyle = '#FF6F00';
-    ctx.fillText(prediction.class, x, y > 10 ? y - 5 : 10);
+    ctx.fillText(`${prediction.class} (${(prediction.score * 100).toFixed(1)}%)`, x, y > 10 ? y - 5 : 10);
     liveViewElement.appendChild(canvas);
   });
 }
@@ -121,12 +126,10 @@ const initCocoModel = () => {
       <UHeading>Front COCO-SSD Page (Client)</UHeading>
       <UText>Multiple object detection using pre trained model in TensorFlow.js.</UText>
     </template>
-  </UCard>
-
     <UText>Wait for the model to load before clicking the button to enable the webcam - at which point it will become visible to use.</UText>
     
-    <section ref="demos" class="invisible">
-
+    <section ref="demos" class="ninvisible">
+  
       <UText>Hold some objects up close to your webcam to get a real-time classification! When ready click "enable webcam" below and accept access to the webcam when the browser asks (check the top left of your window)</UText>
       
       <div ref="liveView" class="camView">
@@ -134,6 +137,8 @@ const initCocoModel = () => {
           <UButton ref="webcamButton" @click="enableCam">Enable Webcam</UButton>
       </div>
     </section>
+  </UCard>
+
 </template>
 
 <style scoped>
@@ -161,7 +166,7 @@ section {
   display: none;
 }
 
-.invisible {
+.ninvisible {
   opacity: 0.2;
 }
 
