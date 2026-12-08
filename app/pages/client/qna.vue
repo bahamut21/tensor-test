@@ -50,9 +50,13 @@ const initQnaModel = () => {
 
 const findAnswers = () => {
   if (dna.value) {
+    const timeStart = performance.now()
     dna.value.load().then(model => {
       model.findAnswers(state.question, state.searchText).then(answers => {
+        const timeEnd = performance.now()
         console.log('Answers found:', answers)
+        console.log('Time taken:', timeEnd - timeStart, 'ms')
+        console.log('Frame per second:', 1000 / (timeEnd - timeStart))
         answer.value = answers[0]?.text || 'No answer found.'
       })
     })
