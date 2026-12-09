@@ -1,4 +1,4 @@
-<script setup type="ts">
+<script setup lang="ts">
 const logger = useClientLogger('coco-client')
 
 useHead({
@@ -18,11 +18,19 @@ useHead({
   ]
 })
 
-const webcam = ref(null)
-const liveView = ref(null)
-const demos = ref(null)
-const webcamButton = ref(null)
-const cocoSsdModel = ref(null)
+const webcam: Ref<HTMLVideoElement | null> = ref(null)
+const webcamMediaStream: Ref<MediaStream | null> = ref(null)
+const liveView: Ref<HTMLElement | null> = ref(null)
+const cocoSsdModel: Ref<any | null> = ref(null)
+const model: Ref<any | null> = ref(null)
+const camViewStyle = computed(() => ({
+  opacity: model.value && webcamMediaStream.value ? '1' : '0.2',
+  position: 'relative',
+  float: 'left',
+  width: 'calc(100% - 20px)',
+  margin: '10px',
+  cursor: 'pointer'
+}))
 
 onMounted(() => {
   // Check if webcam access is supported.
@@ -34,19 +42,18 @@ onMounted(() => {
   }
 })
 
-const enableCam = async (event) => {
+const enableCam = async () => {
   // Only continue if the COCO-SSD has finished loading.
   if (!cocoSsdModel.value) {
     logger.warn('COCO-SSD model has not finished loading yet.')
     return
   }
   try {
-    event.target.classList.add('removed') // Hide the button once clicked.
-    await activateWebcam()
-    const model = await cocoSsdModel.value.load()
     logger.info('COCO-SSD model loaded successfully.')
-    demos.value.classList.remove('ninvisible')
-    await predictWebcam(model)
+    await activateWebcam()
+    const loadedModel = await cocoSsdModel.value.load()
+    model.value = loadedModel
+    await predictWebcam(loadedModel)
   } catch (error) {
     logger.error('Error loading COCO-SSD model:', error)
   }
@@ -54,8 +61,9 @@ const enableCam = async (event) => {
 
 const activateWebcam = async (constraints = { video: true }) => { // parameters to force video but not audio.
   try {
-    const stream = await navigator.mediaDevices.getUserMedia(constraints)
-    webcam.value.srcObject = stream
+    const stream: MediaStream = await navigator.mediaDevices.getUserMedia(constraints)
+    webcamMediaStream.value = stream
+    console.log('Webcam stream activated:', webcamMediaStream)
     //   webcam.value.on('loadeddata', predictWebcam);
   } catch (error) {
     logger.error('Error accessing webcam:', error)
@@ -63,20 +71,15 @@ const activateWebcam = async (constraints = { video: true }) => { // parameters 
 }
 
 const predictWebcam = async (model) => {
-  if (!model) {
-    logger.warn('COCO-SSD model has not finished loading yet.')
-    return
-  }
+  if (!webcam.value) return
   const predictions = await model.detect(webcam.value)
-  // Here you can handle the predictions, e.g., draw bounding boxes on the video.
   drawPredictions(predictions)
   requestAnimationFrame(() => predictWebcam(model))
 }
 
-const drawPredictions = (predictions) => {
+const drawPredictions = (predictions: Array<{ class: string, score: number, bbox: [number, number, number, number] }>) => {
   const liveViewElement = liveView.value
   // Clear any previous drawings.
-  console.log('Clearing previous canvas elements...', liveViewElement.firstChild.tagName)
   Array.from(liveViewElement.children).filter(child => child.tagName === 'CANVAS').forEach(canvas => liveViewElement.removeChild(canvas))
   predictions.forEach((prediction) => {
     if (prediction.score < 0.7) return // Skip low-confidence predictions.
@@ -91,6 +94,7 @@ const drawPredictions = (predictions) => {
     // canvas.style.backgroundColor = 'rgba(255, 111, 0, 0.85)';
     canvas.style.border = '1px dashed rgba(255, 255, 255, 0.7)'
     const ctx = canvas.getContext('2d')
+    if (!ctx) return
     ctx.strokeStyle = '#FF6F00'
     ctx.lineWidth = 2
     ctx.strokeRect(x, y, width, height)
@@ -120,30 +124,30 @@ const initCocoModel = () => {
     title="Front COCO-SSD Page"
     description="Multiple object detection using pre trained model in TensorFlow.js."
   >
-    <section
-      ref="demos"
-      class="ninvisible"
+    <div
+      ref="liveView"
+      :style="camViewStyle"
     >
-      <UText>Hold some objects up close to your webcam to get a real-time classification! When ready click "enable webcam" below and accept access to the webcam when the browser asks (check the top left of your window)</UText>
-      <div
-        ref="liveView"
-        class="camView"
-      >
-        <video
-          ref="webcam"
-          autoplay
-          muted
-          width="640"
-          height="480"
-        />
-        <UIcon
-          ref="webcamButton"
-          name="ic:twotone-lens"
-          class="size-12 text-error-500"
-          @click="enableCam"
-        />
+      <video
+        v-if="webcamMediaStream"
+        ref="webcam"
+        autoplay
+        muted
+        width="640"
+        height="480"
+        :srcObject="webcamMediaStream"
+      />
+      <div v-else>
+        <p>Hold some objects up close to your webcam to get a real-time classification! When ready click "enable webcam" below and accept access to the webcam when the browser asks (check the top left of your window)</p>
+        <div class="justify-self-center">
+          <UIcon
+            name="ic:twotone-lens"
+            class="size-18 text-error-500"
+            @click="enableCam"
+          />
+        </div>
       </div>
-    </section>
+    </div>
   </UCard>
 </template>
 
@@ -166,23 +170,6 @@ video {
 section {
   opacity: 1;
   transition: opacity 500ms ease-in-out;
-}
-
-.removed {
-  display: none;
-}
-
-.ninvisible {
-  opacity: 0.2;
-}
-
-.camView {
-
-  position: relative;
-  float: left;
-  width: calc(100% - 20px);
-  margin: 10px;
-  cursor: pointer;
 }
 
 .camView p {
