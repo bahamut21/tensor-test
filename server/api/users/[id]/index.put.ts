@@ -8,7 +8,7 @@ import { updateUserSchema } from '~~/shared/types/db'
 export default defineEventHandler(async (event): Promise<MySqlRawQueryResult> => {
   const query = getQuery(event)
   const querySchema = z.object({
-    id: z.coerce.number().int().optional()
+    id: z.coerce.number().int()
   })
   const parsedQuery = querySchema.safeParse(query)
   if (!parsedQuery.success) {

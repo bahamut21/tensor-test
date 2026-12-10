@@ -5,7 +5,7 @@ import { users } from '~~/server/db/schema'
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const querySchema = z.object({
-    id: z.coerce.number().int().optional()
+    id: z.coerce.number().int()
   })
   const parsedQuery = querySchema.safeParse(query)
   if (!parsedQuery.success) {
