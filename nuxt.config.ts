@@ -23,6 +23,14 @@ export default defineNuxtConfig({
     }
   },
 
+  runtimeConfig: {
+    public: {
+      apiBase: process.env.API_BASE || '/api'
+    },
+    apiSecret: process.env.API_SECRET || 'default_secret',
+    baseURL: process.env.BASE_URL || '/api/auth'
+  },
+
   routeRules: {
     '/': { prerender: true }
   },
@@ -36,13 +44,18 @@ export default defineNuxtConfig({
   },
 
   hub: {
-    db: 'mysql',
-    connectionString: process.env.DATABASE_URL,
-    casing: 'snake_case',
-    ssl: {
-      rejectUnauthorized: true
+    db: {
+      dialect: 'mysql',
+      connection: {
+        connectionString: process.env.DATABASE_URL,
+        allowPublicKeyRetrieval: true
+        // ssl: {
+        //   rejectUnauthorized: true,
+        //   servicePublicKey: process.env.DATABASE_SSL_SERVICE_PUBLIC_KEY
+        // }
+      },
+      casing: 'snake_case'
     }
-
   },
 
   auth: {
@@ -50,7 +63,45 @@ export default defineNuxtConfig({
     disableServerSideAuth: false,
     originEnvKey: 'AUTH_ORIGIN',
     baseURL: 'http://localhost:3000/api/auth',
-    provider: { /* your provider config */ },
+    provider: {
+      type: 'local',
+      pages: {
+        login: '/login'
+      },
+      endpoints: {
+        signIn: { path: '/login', method: 'post' },
+        signOut: { path: '/logout', method: 'post' },
+        signUp: { path: '/register', method: 'post' },
+        getSession: { path: '/session', method: 'get' }
+      },
+      token: {
+        signInResponseTokenPointer: '/token',
+        type: 'Bearer',
+        cookieName: 'auth.token',
+        headerName: 'Authorization',
+        maxAgeInSeconds: 1800,
+        sameSiteAttribute: 'lax',
+        cookieDomain: 'sidebase.io',
+        secureCookieAttribute: false,
+        httpOnlyCookieAttribute: false
+      },
+      refresh: {
+        isEnabled: true,
+        endpoint: { path: '/refresh', method: 'post' },
+        refreshOnlyToken: true,
+        token: {
+          signInResponseRefreshTokenPointer: '/refresh-token',
+          refreshResponseTokenPointer: '',
+          refreshRequestTokenPointer: '/refresh-token',
+          cookieName: 'auth.token',
+          maxAgeInSeconds: 1800,
+          sameSiteAttribute: 'lax',
+          secureCookieAttribute: false,
+          cookieDomain: 'sidebase.io',
+          httpOnlyCookieAttribute: false
+        }
+      }
+    },
     sessionRefresh: {
       enablePeriodically: true,
       enableOnWindowFocus: true

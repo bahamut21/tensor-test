@@ -1,4 +1,4 @@
-import { mysqlTable, text, serial, timestamp, tinytext, varchar } from 'drizzle-orm/mysql-core'
+import { mysqlTable, text, serial, timestamp, varchar } from 'drizzle-orm/mysql-core'
 
 export const users = mysqlTable('users', {
   id: serial().primaryKey(),
