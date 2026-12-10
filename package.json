@@ -15,7 +15,12 @@
     "@iconify-json/lucide": "^1.2.161",
     "@iconify-json/simple-icons": "^1.2.104",
     "@nuxt/ui": "^4.13.1",
+    "@nuxthub/core": "0.10.15",
     "@sidebase/nuxt-auth": "1.4.0",
+    "drizzle-kit": "^0.31.11",
+    "drizzle-orm": "^0.45.4",
+    "mysql2": "^3.26.4",
+    "next-auth": "4.21.1",
     "nuxt": "^4.7.1",
     "tailwindcss": "^4.3.5"
   },

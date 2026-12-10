@@ -7,3 +7,4 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - '@nuxt/ui'
+  - mysql2@3.26.4
