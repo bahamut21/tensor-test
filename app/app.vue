@@ -11,7 +11,7 @@ useHead({
   }
 })
 
-const title = 'Nuxt Starter Template'
+const title = 'tensor flow testing'
 const description = 'A production-ready starter template powered by Nuxt UI. Build beautiful, accessible, and performant applications in minutes, not hours.'
 
 useSeoMeta({
@@ -29,7 +29,7 @@ useSeoMeta({
     <UHeader>
       <template #left>
         <NuxtLink
-          to="/"
+          to="/dashboard"
           class="focus-visible:outline-3 outline-primary/25 rounded-md p-1 -ms-1"
         >
           <AppLogo class="w-auto h-6 shrink-0" />
@@ -49,6 +49,7 @@ useSeoMeta({
           color="neutral"
           variant="ghost"
         />
+        <UsersLogout />
       </template>
     </UHeader>
 

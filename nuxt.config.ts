@@ -61,12 +61,13 @@ export default defineNuxtConfig({
   auth: {
     isEnabled: true,
     disableServerSideAuth: false,
+    globalAppMiddleware: true,
     originEnvKey: 'AUTH_ORIGIN',
     baseURL: '/api/auth',
     provider: {
       type: 'local',
       pages: {
-        login: '/login'
+        login: 'users/login'
       },
       session: {
         dataType: {
@@ -89,7 +90,7 @@ export default defineNuxtConfig({
         headerName: 'Authorization',
         maxAgeInSeconds: 60 * 60 * 24 * 7, // 1 week
         sameSiteAttribute: 'lax',
-        cookieDomain: 'sidebase.io',
+        cookieDomain: '',
         secureCookieAttribute: false,
         httpOnlyCookieAttribute: false
       }
@@ -111,7 +112,7 @@ export default defineNuxtConfig({
       // }
     },
     sessionRefresh: {
-      enablePeriodically: true,
+      enablePeriodically: 60 * 1000,
       enableOnWindowFocus: true
     }
   },
