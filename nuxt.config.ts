@@ -62,11 +62,19 @@ export default defineNuxtConfig({
     isEnabled: true,
     disableServerSideAuth: false,
     originEnvKey: 'AUTH_ORIGIN',
-    baseURL: 'http://localhost:3000/api/auth',
+    baseURL: '/api/auth',
     provider: {
       type: 'local',
       pages: {
         login: '/login'
+      },
+      session: {
+        dataType: {
+          id: 'number',
+          name: 'string',
+          email: 'string'
+        },
+        dataResponsePointer: '/user'
       },
       endpoints: {
         signIn: { path: '/login', method: 'post' },
@@ -79,28 +87,28 @@ export default defineNuxtConfig({
         type: 'Bearer',
         cookieName: 'auth.token',
         headerName: 'Authorization',
-        maxAgeInSeconds: 1800,
+        maxAgeInSeconds: 60 * 60 * 24 * 7, // 1 week
         sameSiteAttribute: 'lax',
         cookieDomain: 'sidebase.io',
         secureCookieAttribute: false,
         httpOnlyCookieAttribute: false
-      },
-      refresh: {
-        isEnabled: true,
-        endpoint: { path: '/refresh', method: 'post' },
-        refreshOnlyToken: true,
-        token: {
-          signInResponseRefreshTokenPointer: '/refresh-token',
-          refreshResponseTokenPointer: '',
-          refreshRequestTokenPointer: '/refresh-token',
-          cookieName: 'auth.token',
-          maxAgeInSeconds: 1800,
-          sameSiteAttribute: 'lax',
-          secureCookieAttribute: false,
-          cookieDomain: 'sidebase.io',
-          httpOnlyCookieAttribute: false
-        }
       }
+      // refresh: {
+      //   isEnabled: true,
+      //   endpoint: { path: '/refresh', method: 'post' },
+      //   refreshOnlyToken: true,
+      //   token: {
+      //     signInResponseRefreshTokenPointer: '/refresh-token',
+      //     refreshResponseTokenPointer: '',
+      //     refreshRequestTokenPointer: '/refresh-token',
+      //     cookieName: 'auth.token',
+      //     maxAgeInSeconds: 60 * 60 * 24 * 7, // 1 week
+      //     sameSiteAttribute: 'lax',
+      //     secureCookieAttribute: false,
+      //     cookieDomain: 'sidebase.io',
+      //     httpOnlyCookieAttribute: false
+      //   }
+      // }
     },
     sessionRefresh: {
       enablePeriodically: true,

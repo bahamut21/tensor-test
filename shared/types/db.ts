@@ -57,3 +57,10 @@ export const registerUserSchema = insertUserSchema
   })
 
 export type RegisterUser = z.infer<typeof registerUserSchema>
+
+export const loginUserSchema = z.object({
+  email: z.string().email('Format d\'email invalide'),
+  password: z.string().min(1, 'Mot de passe requis')
+})
+
+export type LoginUser = z.infer<typeof loginUserSchema>

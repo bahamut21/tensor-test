@@ -151,7 +151,7 @@ const initCocoModel = () => {
   </UCard>
 </template>
 
-<style>
+<style scoped>
 body {
   font-family: helvetica, arial, sans-serif;
   margin: 2em;

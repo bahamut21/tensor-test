@@ -4,7 +4,7 @@ import type { RegisterUser } from '~~/shared/types/db'
 import { registerUserSchema } from '~~/shared/types/db'
 
 const toast = useToast()
-
+const { signUp } = useAuth()
 const state = reactive<RegisterUser>({
   name: '',
   email: '',
@@ -17,12 +17,7 @@ const loading = ref(false)
 const validateForm = async (event: FormSubmitEvent<RegisterUser>): Promise<void> => {
   loading.value = true
   try {
-    // Envoie les données validées à ta route Nitro
-    await $fetch('/api/users', {
-      method: 'POST',
-      body: event.data
-    })
-
+    await signUp(event.data, { callbackUrl: '/dashboard' })
     toast.add({ title: 'Utilisateur créé avec succès !', color: 'success' })
     const newState = Object.entries(state).reduce((acc, [key]) => (acc[key] = '', acc), {} as RegisterUser)
     Object.assign(state, newState)
@@ -36,8 +31,9 @@ const validateForm = async (event: FormSubmitEvent<RegisterUser>): Promise<void>
 
 <template>
   <UCard
-    title="User Form"
-    description="Complete this form please"
+    title="Inscription"
+    description="Veuillez compléter ce formulaire"
+    class="max-w-md mx-auto p-4"
   >
     <UForm
       :schema="registerUserSchema"
@@ -47,12 +43,12 @@ const validateForm = async (event: FormSubmitEvent<RegisterUser>): Promise<void>
     >
       <UFormField
         name="name"
-        label="Name"
+        label="Nom"
         size="xl"
       >
         <UInput
           v-model="state.name"
-          placeholder="Enter your name"
+          placeholder="Entrez votre nom"
           class="w-full"
         />
       </UFormField>
@@ -63,7 +59,7 @@ const validateForm = async (event: FormSubmitEvent<RegisterUser>): Promise<void>
       >
         <UInput
           v-model="state.email"
-          placeholder="Enter your email"
+          placeholder="Entrez votre email"
           class="w-full"
         />
       </UFormField>
@@ -74,38 +70,42 @@ const validateForm = async (event: FormSubmitEvent<RegisterUser>): Promise<void>
       >
         <UInput
           v-model="state.avatar"
-          placeholder="Enter your avatar URL"
+          placeholder="Entrez l'URL de votre avatar"
           class="w-full"
         />
       </UFormField>
       <UFormField
         name="password"
-        label="Password"
+        label="Mot de passe"
         size="xl"
       >
         <UInput
           v-model="state.password"
-          placeholder="Enter your password"
+          type="password"
+          placeholder="Entrez votre mot de passe"
           class="w-full"
         />
       </UFormField>
       <UFormField
         name="confirmPassword"
-        label="Confirm Password"
+        label="Confirmez le mot de passe"
         size="xl"
       >
         <UInput
           v-model="state.confirmPassword"
-          placeholder="Confirm your password"
+          type="password"
+          placeholder="Confirmez votre mot de passe"
           class="w-full"
         />
       </UFormField>
-      <UButton
-        type="submit"
-        :loading="loading"
-      >
-        Submit
-      </UButton>
+      <div class="flex justify-end">
+        <UButton
+          type="submit"
+          :loading="loading"
+        >
+          S'inscrire
+        </UButton>
+      </div>
     </UForm>
   </UCard>
 </template>

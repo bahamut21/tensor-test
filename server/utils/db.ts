@@ -7,4 +7,4 @@ const poolConnection = mysql.createPool({
   allowPublicKeyRetrieval: true
 })
 
-export const repository = drizzle(poolConnection, { schema, mode: 'default' })
+export const repository = drizzle(poolConnection, { schema, mode: 'default', casing: 'snake_case' })
