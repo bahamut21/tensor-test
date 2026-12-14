@@ -1,5 +1,5 @@
 <script setup type="ts">
-import CocoCard from '~/components/cocoCard.vue'
+import CocoCard from '~/components/tests/tensorflow/client/cocoCard.vue'
 </script>
 
 <template>
