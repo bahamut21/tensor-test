@@ -4,12 +4,13 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build",
-    "dev": "nuxt dev",
+    "dev": "node server/utils/useTensorGpu.ts && nuxt dev",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
     "typecheck": "nuxt typecheck",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "use-tensor-gpu": "node server/utils/useTensorGpu.ts"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.161",
@@ -17,6 +18,8 @@
     "@nuxt/ui": "^4.13.1",
     "@nuxthub/core": "0.10.15",
     "@sidebase/nuxt-auth": "1.4.0",
+    "@tensorflow/tfjs": "^4.22.0",
+    "@tensorflow/tfjs-node-gpu": "^4.22.0",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
