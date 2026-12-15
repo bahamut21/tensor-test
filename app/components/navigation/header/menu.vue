@@ -1,18 +1,29 @@
 <script setup lang="ts">
-import type { NavigationMenuItem } from '@nuxt/ui'
+import type { TreeItem, TreeItemSelectEvent } from '@nuxt/ui'
 
 const route = useRoute()
 
-const items = computed<NavigationMenuItem[]>(() => [{
+const items = computed<TreeItem[]> (() => [{
   label: 'TensorFlow client',
-  to: '/docs/getting-started',
   icon: 'i-lucide-book-open',
-  active: route.path.startsWith('/docs/getting-started')
+  children: [
+    {
+      label: 'Q&A',
+      to: '/test/tensorflow/client/qna',
+      icon: 'i-lucide-message-square',
+      active: route.path.startsWith('/test/tensorflow/client/qna')
+    },
+    {
+      label: 'coco',
+      to: '/test/tensorflow/client/coco',
+      icon: 'i-lucide-image',
+      active: route.path.startsWith('/test/tensorflow/client/coco')
+    }
+  ]
 }, {
-  label: 'Components',
-  to: '/docs/components',
+  label: 'TensorFlow server',
   icon: 'i-lucide-box',
-  active: route.path.startsWith('/docs/components')
+  children: []
 }, {
   label: 'Figma',
   icon: 'i-simple-icons-figma',
@@ -24,10 +35,23 @@ const items = computed<NavigationMenuItem[]>(() => [{
   to: 'https://github.com/nuxt/ui/releases',
   target: '_blank'
 }])
+
+const goTo = (e: TreeItemSelectEvent<TreeItem>) => {
+  if (e.detail?.value?.to) {
+    navigateTo(e.detail.value.to)
+  }
+}
 </script>
 
 <template>
-  <UHeader mode="slideover">
+  <UHeader
+    mode="slideover"
+    :ui="{
+      toggle: 'lg:inline-flex',
+      content: 'lg:block',
+      overlay: 'lg:block'
+    }"
+  >
     <template #left>
       <NuxtLink
         to="/dashboard"
@@ -43,7 +67,7 @@ const items = computed<NavigationMenuItem[]>(() => [{
       <Logo class="h-6 w-auto" />
     </template>
 
-    <UNavigationMenu :items="items" />
+    <!-- <UTree :items="items" /> -->
 
     <template #right>
       <UColorModeButton />
@@ -65,10 +89,11 @@ const items = computed<NavigationMenuItem[]>(() => [{
     </template>
 
     <template #body>
-      <UNavigationMenu
+      <UTree
         :items="items"
         orientation="vertical"
         class="-mx-2.5"
+        @select="goTo"
       />
     </template>
   </UHeader>

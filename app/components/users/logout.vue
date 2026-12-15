@@ -17,6 +17,7 @@ const handleLogout = async () => {
       :disabled="isUnauthenticated"
       type="button"
       icon="fe:logout"
+      aria-label="deconnexion"
       @click="handleLogout"
     />
   </div>

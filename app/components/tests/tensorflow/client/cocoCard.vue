@@ -18,11 +18,12 @@ useHead({
   ]
 })
 
-const webcam: Ref<HTMLVideoElement | null> = ref(null)
+const canvasRef: Ref<HTMLCanvasElement | null> = ref(null)
+const webcam: Ref<HTMLVideoElement | null> = ref()
 const webcamMediaStream: Ref<MediaStream | null> = ref(null)
-const liveView: Ref<HTMLElement | null> = ref(null)
 const cocoSsdModel: Ref<any | null> = ref(null)
 const model: Ref<any | null> = ref(null)
+
 const camViewStyle = computed(() => ({
   opacity: model.value && webcamMediaStream.value ? '1' : '0.2',
   position: 'relative',
@@ -30,6 +31,16 @@ const camViewStyle = computed(() => ({
   width: 'calc(100% - 20px)',
   margin: '10px',
   cursor: 'pointer'
+}))
+
+const canvasStyle = computed(() => ({
+  position: 'absolute',
+  top: '0',
+  left: '0',
+  pointerEvents: 'none',
+  border: '1px dashed rgba(255, 255, 255, 0.7)',
+  width: '640px',
+  height: '480px'
 }))
 
 onMounted(() => {
@@ -74,34 +85,25 @@ const predictWebcam = async (model) => {
   if (!webcam.value) return
   const predictions = await model.detect(webcam.value)
   drawPredictions(predictions)
-  requestAnimationFrame(() => predictWebcam(model))
+  setTimeout(() => requestAnimationFrame(() => predictWebcam(model)), 2000) // Yield to the event loop to allow UI updates.
+  // requestAnimationFrame(() => predictWebcam(model))
 }
 
 const drawPredictions = (predictions: Array<{ class: string, score: number, bbox: [number, number, number, number] }>) => {
-  const liveViewElement = liveView.value
-  // Clear any previous drawings.
-  Array.from(liveViewElement.children).filter(child => child.tagName === 'CANVAS').forEach(canvas => liveViewElement.removeChild(canvas))
-  predictions.forEach((prediction) => {
-    if (prediction.score < 0.7) return // Skip low-confidence predictions.
-    const [x, y, width, height] = prediction.bbox
-    const canvas = document.createElement('canvas')
-    canvas.width = webcam.value.width
-    canvas.height = webcam.value.height
-    canvas.style.position = 'absolute'
-    canvas.style.top = '0'
-    canvas.style.left = '0'
-    canvas.style.pointerEvents = 'none' // Allow clicks to pass through the canvas.
-    // canvas.style.backgroundColor = 'rgba(255, 111, 0, 0.85)';
-    canvas.style.border = '1px dashed rgba(255, 255, 255, 0.7)'
-    const ctx = canvas.getContext('2d')
+  predictions.forEach(({ score, class: className, bbox }) => {
+    if (score < 0.66) return // Skip low-confidence predictions.
+    const [x, y, width, height] = bbox
+    const ctx = canvasRef.value.getContext('2d')
     if (!ctx) return
-    ctx.strokeStyle = '#FF6F00'
-    ctx.lineWidth = 2
+    ctx.clearRect(0, 0, canvasRef.value.width || 640, canvasRef.value.height || 480)
     ctx.strokeRect(x, y, width, height)
-    ctx.font = '16px Arial'
-    ctx.fillStyle = '#FF6F00'
-    ctx.fillText(`${prediction.class} (${(prediction.score * 100).toFixed(1)}%)`, x, y > 10 ? y - 5 : 10)
-    liveViewElement.appendChild(canvas)
+    ctx.fillText(`${className} (${(score * 100).toFixed(1)}%)`, x, y > 10 ? y - 5 : 10)
+    Object.assign(ctx, {
+      strokeStyle: '#FF6F00',
+      lineWidth: 2,
+      font: '16px Arial',
+      fillStyle: '#FF6F00'
+    })
   })
 }
 
@@ -123,11 +125,19 @@ const initCocoModel = () => {
   <UCard
     title="Front COCO-SSD Page"
     description="Multiple object detection using pre trained model in TensorFlow.js."
+    class="mx-auto p-4 flex flex-col items-center"
   >
     <div
       ref="liveView"
       :style="camViewStyle"
     >
+      <canvas
+        v-if="webcamMediaStream"
+        ref="canvasRef"
+        width="640"
+        height="480"
+        :style="canvasStyle"
+      />
       <video
         v-if="webcamMediaStream"
         ref="webcam"
@@ -150,42 +160,3 @@ const initCocoModel = () => {
     </div>
   </UCard>
 </template>
-
-<style scoped>
-body {
-  font-family: helvetica, arial, sans-serif;
-  margin: 2em;
-  color: #3D3D3D;
-}
-
-h1 {
-  font-style: italic;
-  color: #FF6F00;
-}
-
-video {
-  display: block;
-}
-
-section {
-  opacity: 1;
-  transition: opacity 500ms ease-in-out;
-}
-
-.camView p {
-  position: absolute;
-  padding: 5px;
-  background-color: rgba(255, 111, 0, 0.85);
-  color: #FFF;
-  border: 1px dashed rgba(255, 255, 255, 0.7);
-  z-index: 2;
-  font-size: 12px;
-}
-
-.highlighter {
-  background: rgba(0, 255, 0, 0.25);
-  border: 1px dashed #fff;
-  z-index: 1;
-  position: absolute;
-}
-</style>
